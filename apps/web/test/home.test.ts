@@ -5,6 +5,7 @@ import { HERO, pieceImages } from '../src/lib/diagram';
 import { PROFILE_SKILLS } from '../src/lib/profile-skills';
 import { bestIn, TRACKS } from '../src/lib/skill-tracks';
 import { fromFen, legal, play } from '@chaalwise/teach/position';
+import { corpus, frontmatter } from './content';
 
 const dist = (file: string) => readFileSync(new URL(`../dist/${file}`, import.meta.url), 'utf8');
 
@@ -39,6 +40,12 @@ describe('the hero diagram', () => {
     expect(play(pos, HERO.move).isCheck()).toBe(true);
   });
 
+  it('crops to the top ranks, where the fork is: the move and both pieces it attacks stay in view', () => {
+    expect(HERO.rows).toBeLessThan(8);
+    for (const square of [HERO.move.slice(0, 2), HERO.move.slice(2, 4), ...HERO.attacked])
+      expect(Number(square[1]), square).toBeGreaterThan(8 - HERO.rows);
+  });
+
   it('draws pieces from the board’s own piece set', () => {
     const images = pieceImages();
     expect(images['white-knight']).toMatch(/^data:image\/svg\+xml;base64,/);
@@ -58,9 +65,57 @@ describe('the built home page', () => {
   it('draws the chess diagram with no script', () => {
     const figure = html.match(/<figure class="idea-board[\s\S]*?<\/figure>/)![0];
     expect(figure).not.toContain('<script');
+    expect(figure).toContain(`viewBox="0 0 8 ${HERO.rows}"`);
     expect(figure.match(/<use /g)).toHaveLength(HERO.pieces);
-    // Each piece image once, however many times it is used: here a king, rook and pawns of each side, and a knight.
-    expect(figure.match(/<image /g)).toHaveLength(6);
+    // Each piece image once, however many times it is used: in view, Black's king, rook and pawns, and White's knight.
+    expect(figure.match(/<image /g)).toHaveLength(4);
+  });
+
+  it('says in words whose poker cards are whose: yours face up, theirs face down', () => {
+    const hand = (label: string) => {
+      const group = html.match(
+        new RegExp(`<div class="hand"[^>]*role="group"[^>]*>\\s*<span[^>]*>${label}</span>[\\s\\S]*?</div>`),
+      );
+      expect(group, label).not.toBeNull();
+      return group![0];
+    };
+    expect(hand('Your cards')).toMatch(/aria-label="Ace of spades"[\s\S]*aria-label="King of diamonds"/);
+    expect(hand('Theirs, face down').match(/aria-label="Face-down card"/g)).toHaveLength(2);
+    expect(html).not.toContain('class="vs"');
+  });
+});
+
+describe('a real question on the home page', () => {
+  const html = dist('index.html');
+  const decode = (s: string) =>
+    s
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, '&');
+  const figure = html.match(/<figure class="sample"[\s\S]*?<\/figure>/)?.[0] ?? '';
+  const id = figure.match(/data-question="([^"]+)"/)?.[1] ?? '';
+  const q = corpus.get(id) as { kind: string; prompt: string; options: string[]; answer: number; explanation: string };
+
+  it('shows a question from the corpus as a lesson asks it: prompt, every option, the answer marked and why', () => {
+    expect(q?.kind).toBe('choice');
+    const text = decode(figure);
+    expect(text).toContain(q.prompt);
+    expect(text).toContain(q.explanation);
+    const options = [...figure.matchAll(/<li( class="right")?[^>]*>([\s\S]*?)<\/li>/g)];
+    expect(options.map((m) => decode(m[2]!.replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '')).trim())).toEqual(q.options);
+    expect(options.findIndex((m) => m[1])).toBe(q.answer);
+    // The answer is marked by more than colour: an icon with a name.
+    expect(options[q.answer]![2]).toMatch(/<svg[^>]*role="img"[^>]*aria-label="The answer"/);
+  });
+
+  it('names its setting, links to the lesson that asks it, and runs no script', () => {
+    expect(id).toMatch(/^life\//);
+    expect(figure).toContain('At work');
+    const lesson = readdirSync(new URL('../src/content/lessons/strategy/', import.meta.url)).find((file) =>
+      (frontmatter(`lessons/strategy/${file}`) as { steps: { ask?: string }[] }).steps.some((s) => s.ask === id),
+    )!;
+    expect(figure).toContain(`href="/skills/${lesson.replace('.md', '')}/"`);
+    expect(figure).not.toContain('<script');
   });
 });
 

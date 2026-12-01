@@ -4,16 +4,25 @@ import NextFocus from '../components/NextFocus.astro';
 import PlayingCard from '../components/poker/PlayingCard.svelte';
 import Base from '../layouts/Base.astro';
 import { HERO } from '../lib/diagram';
+import { allLessons, lessonHref } from '../lib/lessons';
 import { PROMISE } from '../lib/promise';
+import { ask } from '../lib/questions';
 import { SITE_SCHEMA } from '../lib/seo';
 import { bestIn, TRACKS } from '../lib/skill-tracks';
 
 // The skills, each under the game that trains it best: that game is where its practice is.
 const GAMES = [
-  { id: 'chess', title: 'Chess', href: '/chess/', trains: 'Looking ahead, and planning' },
-  { id: 'poker', title: 'Poker', href: '/poker/', trains: 'Odds, risk and reading people' },
-  { id: 'labs', title: 'Game-theory labs', href: '/labs/', trains: 'Trust, bargaining and bidding' },
+  { id: 'chess', title: 'Chess', href: '/chess/' },
+  { id: 'poker', title: 'Poker', href: '/poker/' },
+  { id: 'labs', title: 'Game-theory labs', href: '/labs/' },
 ] as const;
+
+// A real question, as its lesson asks it, with the answer shown: what "use it" looks like. It carries the hero's idea to work.
+const SAMPLE = 'life/their-next-move/ask-for-a-raise';
+const [sample] = await ask([SAMPLE]);
+if (sample?.kind !== 'choice') throw new Error(`${SAMPLE} is not a multiple-choice question`);
+const sampleLesson = (await allLessons()).find((l) => l.data.steps.some((s) => 'ask' in s && s.ask === SAMPLE));
+if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
 ---
 
 <Base title="Learn strategy through chess, poker or a game-theory lab" schema={SITE_SCHEMA}>
@@ -39,19 +48,29 @@ const GAMES = [
           fen={HERO.fen}
           move={HERO.move}
           highlight={HERO.attacked}
-          label="A chess position: White's knight jumps from d5 to c7, attacking Black's king on e8 and rook on a8 at once."
+          rows={HERO.rows}
+          label="The top half of a chessboard: White's knight jumps from d5 to c7, attacking Black's king on e8 and rook on a8 at once."
         />
         <figcaption>
-          <strong>In chess</strong> The knight attacks king and rook. Black saves the king and loses the rook.
+          <strong>In chess</strong> The knight attacks king and rook at once. Black loses the rook.
         </figcaption>
       </figure>
       <div class="setting">
-        <div class="hands" aria-label="Your cards: ace of spades and king of diamonds. Theirs: face down.">
-          <PlayingCard card="As" />
-          <PlayingCard card="Kd" />
-          <span class="vs">against</span>
-          <PlayingCard />
-          <PlayingCard />
+        <div class="hands">
+          <div class="hand" role="group" aria-labelledby="hand-yours">
+            <span id="hand-yours" class="whose">
+              Your cards
+            </span>
+            <PlayingCard card="As" />
+            <PlayingCard card="Kd" />
+          </div>
+          <div class="hand" role="group" aria-labelledby="hand-theirs">
+            <span id="hand-theirs" class="whose">
+              Theirs, face down
+            </span>
+            <PlayingCard />
+            <PlayingCard />
+          </div>
         </div>
         <p>
           <strong>In poker</strong> You bet. Who will call (match your bet), and with what?
@@ -69,14 +88,13 @@ const GAMES = [
   </section>
 
   <section class="wrap skills" id="skills" aria-labelledby="skills-title">
-    <h2 id="skills-title">Eleven skills, three places to practise them</h2>
+    <h2 id="skills-title">Eleven skills, three places to practise</h2>
     <div class="games">
       {GAMES.map((game) => (
         <section class="game" data-game={game.id}>
           <h3>
             <a href={game.href}>{game.title}</a>
           </h3>
-          <p class="trains">{game.trains}</p>
           <ul>
             {TRACKS.filter((t) => bestIn(t) === game.id).map((track) => (
               <li data-track={track.id}>
@@ -92,23 +110,58 @@ const GAMES = [
 
   <section class="wrap how" aria-labelledby="how-title">
     <h2 id="how-title">How it works</h2>
-    <ol>
-      <li>
-        <strong>Learn the idea</strong> A five-minute lesson names it.
-      </li>
-      <li>
-        <strong>See it in a game</strong> Chess, poker or a lab, against the computer. Then <a href="/play-elsewhere/">play it anywhere</a>.
-      </li>
-      <li>
-        <strong>Use it</strong> On a decision of your own, at work or in study.
-      </li>
-      <li>
-        <strong>Review it</strong> Questions come back just before you would forget them.
-      </li>
-    </ol>
+    <div class="steps">
+      <ol>
+        <li>
+          <span>
+            <strong>Learn the idea</strong> in a five-minute lesson.
+          </span>
+        </li>
+        <li>
+          <span>
+            <strong>See it in a game</strong>, then <a href="/play-elsewhere/">play it anywhere</a>.
+          </span>
+        </li>
+        <li>
+          <span>
+            <strong>Use it</strong> on your own decisions.
+          </span>
+        </li>
+        <li>
+          <span>
+            <strong>Review it</strong> before you forget.
+          </span>
+        </li>
+      </ol>
+      <figure class="sample" data-question={SAMPLE}>
+        <figcaption class="label">
+          <span>At work</span>
+          <a href={lessonHref(sampleLesson)}>{sampleLesson.data.title}</a>
+        </figcaption>
+        <p class="prompt">{sample.prompt}</p>
+        <ol class="options">
+          {sample.options.map((option, i) =>
+            i === sample.answer ? (
+              <li class="right">
+                <svg viewBox="0 0 20 20" role="img" aria-label="The answer">
+                  <circle cx="10" cy="10" r="10" />
+                  <path d="M5.5 10.5l3 3 6-6.5" />
+                </svg>
+                {option}
+              </li>
+            ) : (
+              <li>{option}</li>
+            ),
+          )}
+        </ol>
+        <p class="reason">
+          <strong>Why</strong> {sample.explanation}
+        </p>
+      </figure>
+    </div>
     <p class="why">
-      Playing games on its own does little for general thinking. An idea is more likely to carry over when it is named and practised on your own decisions, so
-      every lesson does both: <a href="/transfer/">does this transfer?</a>
+      Playing games on its own does little for general thinking. Ideas named and practised on your own decisions are more likely to carry over:{' '}
+      <a href="/transfer/">does this transfer?</a>
     </p>
   </section>
 </Base>
@@ -164,7 +217,7 @@ const GAMES = [
     letter-spacing: -0.01em;
   }
   .one-idea p,
-  figcaption {
+  .one-idea figcaption {
     margin: 0;
     color: var(--on-felt-2);
     font-size: 0.95rem;
@@ -178,11 +231,10 @@ const GAMES = [
   .one-idea .idea {
     color: var(--on-felt);
   }
+  /* The top half of the board at the card's full width: squares big enough to read on a phone. */
   .idea-board {
     display: grid;
-    grid-template-columns: 132px 1fr;
-    gap: 16px;
-    align-items: center;
+    gap: 12px;
     margin: 0;
   }
   .setting {
@@ -193,8 +245,19 @@ const GAMES = [
   }
   .hands {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+  }
+  .hand {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
     gap: 6px;
+  }
+  .whose {
+    grid-column: 1 / -1;
+    color: var(--on-felt-2);
+    font-size: 0.85rem;
   }
   .hands :global(.playing-card) {
     width: 2.4rem;
@@ -208,11 +271,6 @@ const GAMES = [
   .hands :global(.suit) {
     font-size: 1.05rem;
   }
-  .vs {
-    margin-inline: 6px;
-    color: var(--on-felt-2);
-    font-size: 0.85rem;
-  }
   .one-idea .note {
     padding: 10px 14px;
     border-radius: 8px;
@@ -225,45 +283,37 @@ const GAMES = [
   .how {
     margin-top: 72px;
   }
+  /* One row per game, its skills flowing three to a line: poker's five fill two lines, not a column twice as long. */
   .games {
     display: grid;
-    gap: 32px;
+    gap: 28px;
     margin-top: 24px;
-  }
-  @media (min-width: 820px) {
-    .games {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
   }
   .game {
     border-top: 3px solid var(--felt-2);
     padding-top: 14px;
   }
+  @media (min-width: 820px) {
+    .game {
+      display: grid;
+      grid-template-columns: 170px minmax(0, 1fr);
+      gap: 32px;
+    }
+  }
   .game h3 {
-    margin: 0;
+    margin: 0 0 12px;
     font-size: 1.3rem;
-  }
-  .game h3 a {
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .game h3 a:hover {
-    text-decoration: underline;
-  }
-  .trains {
-    color: var(--ink-2);
-    margin: 2px 0 14px;
   }
   .game ul {
     display: grid;
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+    gap: 16px 24px;
     padding: 0;
     margin: 0;
     list-style: none;
   }
   .game li a {
     display: block;
-    font-weight: 700;
   }
   .game li span {
     display: block;
@@ -271,34 +321,133 @@ const GAMES = [
     font-size: 0.92rem;
     line-height: 1.45;
   }
+  /* Links in ink, so eleven of them are not a wall of green: bold with an arrow, not colour alone, marks them (WCAG 1.4.1). */
+  .skills a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  /* A no-break space keeps the arrow on the line of the last word. */
+  .skills a::after {
+    content: '\00a0→';
+    content: '\00a0→' / '';
+    color: var(--link);
+  }
+  .skills a:hover,
+  .skills a:focus-visible {
+    text-decoration: underline;
+    text-decoration-color: var(--link);
+    text-decoration-thickness: 2px;
+  }
 
-  .how ol {
+  /* The steps beside a real question, the kind "use it" means. */
+  .steps {
     display: grid;
-    gap: 20px 28px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-    padding: 0;
+    gap: 28px 48px;
+    align-items: start;
     margin: 20px 0 24px;
+  }
+  @media (min-width: 820px) {
+    .steps {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    }
+  }
+  .steps > ol {
+    display: grid;
+    gap: 18px;
+    padding: 0;
+    margin: 0;
     list-style: none;
     counter-reset: step;
   }
-  .how li {
+  .steps > ol > li {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
     counter-increment: step;
     color: var(--ink-2);
   }
-  .how li::before {
+  .steps > ol > li::before {
     content: counter(step);
     display: grid;
     place-items: center;
     width: 36px;
     height: 36px;
-    margin-bottom: 10px;
     border-radius: 50%;
     background: var(--felt-2);
     color: var(--on-felt);
     font-weight: 800;
   }
-  .how li strong {
-    display: block;
+  .steps > ol strong {
+    color: var(--ink);
+  }
+  .sample {
+    margin: 0;
+    padding: 20px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  .sample figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-bottom: 10px;
+  }
+  .prompt {
+    margin: 0 0 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .options {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    margin: 0 0 14px;
+    list-style: none;
+  }
+  .options li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .options li:not(.right)::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--rule-strong);
+    border-radius: 50%;
+  }
+  .options .right {
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .right circle {
+    fill: var(--primary);
+  }
+  .right path {
+    fill: none;
+    stroke: var(--on-primary);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .reason {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .reason strong {
     color: var(--ink);
   }
   .why {

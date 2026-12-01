@@ -12,7 +12,10 @@ export const HERO = {
   move: 'd5c7',
   /** The pieces the move attacks, ringed on the diagram. */
   attacked: ['e8', 'a8'],
-  pieces: 10,
+  /** Only the top ranks, where the fork is, so each square is big enough to read on a phone. */
+  rows: 4,
+  /** The pieces in view: Black's king, rook and three pawns, and White's knight. */
+  pieces: 6,
 };
 
 const ROLES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };

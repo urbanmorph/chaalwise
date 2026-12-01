@@ -22,6 +22,29 @@ test('body text and the footer span the width of their container', async ({ page
   }
 });
 
+test('the home page skill groups flow in even rows, with links that show without colour', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const rows = (game: string) =>
+    page
+      .locator(`[data-game="${game}"] li`)
+      .evaluateAll((items) => new Set(items.map((li) => Math.round(li.getBoundingClientRect().top))).size);
+  expect([await rows('chess'), await rows('poker'), await rows('labs')]).toEqual([1, 2, 1]);
+  // Not underlined, so bold with an arrow (WCAG 1.4.1), the arrow left out of the link's name.
+  for (const link of await page.locator('.skills a').all()) {
+    const cue = await link.evaluate((a) => ({
+      weight: Number(getComputedStyle(a).fontWeight),
+      arrow: getComputedStyle(a, '::after').content,
+    }));
+    expect(cue.weight).toBeGreaterThanOrEqual(700);
+    expect(cue.arrow).toContain('→');
+  }
+  await expect(page.locator('.skills').getByRole('link', { name: 'Think ahead', exact: true })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+});
+
 test('the skills page shows every track with its lessons, what is planned, and the games that train it', async ({
   page,
 }) => {

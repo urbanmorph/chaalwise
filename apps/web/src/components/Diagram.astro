@@ -5,7 +5,8 @@ import { diagramPieces, pieceImages } from '../lib/diagram';
 /**
  * A chess position drawn at build time with the board's own pieces: no script.
  * The key move is an arrow (a knight's turns the corner); highlighted squares
- * are ringed. Each piece image is written once and reused.
+ * are ringed. Each piece image is written once and reused. `rows` crops it to
+ * the ranks at the top, for a small diagram that needs only part of the board.
  */
 interface Props {
   fen: string;
@@ -14,16 +15,20 @@ interface Props {
   move?: string | undefined;
   highlight?: string[] | undefined;
   orientation?: 'white' | 'black' | undefined;
+  /** How many ranks to show, from the top of the board as drawn. */
+  rows?: number | undefined;
 }
-const { fen, label, move, highlight = [], orientation = 'white' } = Astro.props;
+const { fen, label, move, highlight = [], orientation = 'white', rows = 8 } = Astro.props;
 
 // Ids must be unique on the page and the same on every build, so they come from the position.
 const uid = `d${[...`${fen}${move}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36)}`;
 const flip = orientation === 'black';
 const images = pieceImages();
-const pieces = diagramPieces(fen).map((p) => (flip ? { ...p, x: 7 - p.x, y: 7 - p.y } : p));
+const pieces = diagramPieces(fen)
+  .map((p) => (flip ? { ...p, x: 7 - p.x, y: 7 - p.y } : p))
+  .filter((p) => p.y < rows);
 const used = [...new Set(pieces.map((p) => p.key))];
-const squares = Array.from({ length: 64 }, (_, i) => ({ x: i % 8, y: Math.floor(i / 8) }));
+const squares = Array.from({ length: 8 * rows }, (_, i) => ({ x: i % 8, y: Math.floor(i / 8) }));
 const arrow =
   move &&
   arrowPoints(move.slice(0, 2), move.slice(2, 4), orientation)
@@ -31,7 +36,7 @@ const arrow =
     .join(' ');
 ---
 
-<svg class="diagram" viewBox="0 0 8 8" role="img" aria-label={label}>
+<svg class="diagram" viewBox={`0 0 8 ${rows}`} role="img" aria-label={label}>
   <defs>
     {used.map((key) => (
       <image id={`${uid}-${key}`} href={images[key]} width="1" height="1" />
