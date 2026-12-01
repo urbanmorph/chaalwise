@@ -103,19 +103,10 @@
     flex-wrap: wrap;
     gap: 10px;
   }
-  /* As in the lesson player: once answered, the right and wrong choices stay clear, not faded. */
+  /* As in the lesson player: once answered, the right and wrong choices (.button.correct, .button.wrong) stay clear, not faded. */
   .choices button:disabled {
     opacity: 1;
     cursor: default;
-  }
-  .choices .correct {
-    border: 2px solid var(--pass);
-    color: var(--pass);
-    font-weight: 600;
-  }
-  .choices .wrong {
-    border: 2px solid var(--fail);
-    color: var(--fail);
   }
   .number {
     display: flex;
@@ -134,7 +125,7 @@
     min-height: 44px;
     padding: 6px 10px;
     border: 1px solid var(--rule-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: var(--card);
     color: var(--ink);
   }

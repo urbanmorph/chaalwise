@@ -88,13 +88,13 @@
   .track {
     position: relative;
     height: 14px;
-    border-radius: 4px;
-    background: var(--rule);
+    border-radius: 7px;
+    background: var(--track);
   }
   .bar {
     position: absolute;
     inset: 0 auto 0 0;
-    border-radius: 4px;
+    border-radius: 7px;
     background: var(--chart-1);
   }
   .target {

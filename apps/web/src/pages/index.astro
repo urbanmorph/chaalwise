@@ -139,7 +139,7 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
         </li>
       </ol>
       <figure class="sample" data-question={SAMPLE}>
-        <figcaption class="label">
+        <figcaption>
           <span>At work</span>
           <a href={lessonHref(sampleLesson)}>{sampleLesson.data.title}</a>
         </figcaption>
@@ -301,7 +301,7 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
   }
   .one-idea .note {
     padding: 10px 14px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: rgb(255 255 255 / 0.08);
     background: light-dark(var(--paper), rgb(255 255 255 / 0.08));
     color: inherit;
@@ -414,15 +414,21 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
   .sample {
     margin: 0;
     padding: 20px;
-    border: 1px solid var(--rule);
+    border: 2px solid var(--rule);
     border-radius: var(--radius);
     background: var(--card);
   }
+  /* The setting in the accent, as the hero names its settings; the lesson beside it. */
   .sample figcaption {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 12px;
     margin-bottom: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .sample figcaption span {
+    color: var(--accent-text);
   }
   .prompt {
     margin: 0 0 14px;
@@ -441,8 +447,8 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
     grid-template-columns: 20px minmax(0, 1fr);
     gap: 10px;
     padding: 9px 12px;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
+    border: 2px solid var(--rule);
+    border-radius: var(--radius-sm);
     background: var(--paper);
     color: var(--ink-2);
     font-size: 0.95rem;
@@ -456,8 +462,8 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
     border-radius: 50%;
   }
   .options .right {
-    border-color: var(--primary);
-    box-shadow: inset 0 0 0 1px var(--primary);
+    border-color: var(--pass);
+    background: var(--pass-wash);
     color: var(--ink);
     font-weight: 600;
   }

@@ -174,7 +174,7 @@
     min-height: 44px;
     padding: 6px 10px;
     border: 1px solid var(--rule-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: var(--card);
     color: var(--ink);
   }
