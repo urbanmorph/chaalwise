@@ -3,8 +3,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HERO, pieceImages } from '../src/lib/diagram';
 import { PROFILE_SKILLS } from '../src/lib/profile-skills';
+import { PROMISE } from '../src/lib/promise';
 import { bestIn, TRACKS } from '../src/lib/skill-tracks';
 import { fromFen, legal, play } from '@chaalwise/teach/position';
+import { corpus, frontmatter } from './content';
 
 const dist = (file: string) => readFileSync(new URL(`../dist/${file}`, import.meta.url), 'utf8');
 
@@ -39,6 +41,12 @@ describe('the hero diagram', () => {
     expect(play(pos, HERO.move).isCheck()).toBe(true);
   });
 
+  it('crops to the top ranks, where the fork is: the move and both pieces it attacks stay in view', () => {
+    expect(HERO.rows).toBeLessThan(8);
+    for (const square of [HERO.move.slice(0, 2), HERO.move.slice(2, 4), ...HERO.attacked])
+      expect(Number(square[1]), square).toBeGreaterThan(8 - HERO.rows);
+  });
+
   it('draws pieces from the board’s own piece set', () => {
     const images = pieceImages();
     expect(images['white-knight']).toMatch(/^data:image\/svg\+xml;base64,/);
@@ -58,9 +66,70 @@ describe('the built home page', () => {
   it('draws the chess diagram with no script', () => {
     const figure = html.match(/<figure class="idea-board[\s\S]*?<\/figure>/)![0];
     expect(figure).not.toContain('<script');
+    expect(figure).toContain(`viewBox="0 0 8 ${HERO.rows}"`);
     expect(figure.match(/<use /g)).toHaveLength(HERO.pieces);
-    // Each piece image once, however many times it is used: here a king, rook and pawns of each side, and a knight.
-    expect(figure.match(/<image /g)).toHaveLength(6);
+    // Each piece image once, however many times it is used: in view, Black's king, rook and pawns, and White's knight.
+    expect(figure.match(/<image /g)).toHaveLength(4);
+  });
+
+  it('plays the knight’s move once in CSS, and shows the move made at once for readers who ask for less motion', () => {
+    const figure = html.match(/<figure class="idea-board[\s\S]*?<\/figure>/)![0];
+    // The knight is the one piece that moves.
+    expect(figure.match(/<use [^>]*class="mover"/g)).toHaveLength(1);
+    const css = [
+      ...[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!),
+      ...[...html.matchAll(/<link rel="stylesheet" href="\/([^"]+\.css)"/g)].map((m) => dist(m[1]!)),
+    ].join('\n');
+    expect(css).toMatch(/@keyframes [\w-]+/);
+    const reduced = css.match(/@media \(prefers-reduced-motion: ?reduce\)\s*\{([^{}]*\{[^{}]*\})+\s*\}/g) ?? [];
+    expect(reduced.some((rule) => /\.mover/.test(rule) && /animation:\s*none/.test(rule))).toBe(true);
+  });
+
+  it('says in words whose poker cards are whose: yours face up, theirs face down', () => {
+    const hand = (label: string) => {
+      const group = html.match(
+        new RegExp(`<div class="hand"[^>]*role="group"[^>]*>\\s*<span[^>]*>${label}</span>[\\s\\S]*?</div>`),
+      );
+      expect(group, label).not.toBeNull();
+      return group![0];
+    };
+    expect(hand('Your cards')).toMatch(/aria-label="Ace of spades"[\s\S]*aria-label="King of diamonds"/);
+    expect(hand('Theirs, face down').match(/aria-label="Face-down card"/g)).toHaveLength(2);
+    expect(html).not.toContain('class="vs"');
+  });
+});
+
+describe('a real question on the home page', () => {
+  const html = dist('index.html');
+  const decode = (s: string) =>
+    s
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, '&');
+  const figure = html.match(/<figure class="sample"[\s\S]*?<\/figure>/)?.[0] ?? '';
+  const id = figure.match(/data-question="([^"]+)"/)?.[1] ?? '';
+  const q = corpus.get(id) as { kind: string; prompt: string; options: string[]; answer: number; explanation: string };
+
+  it('shows a question from the corpus as a lesson asks it: prompt, every option, the answer marked and why', () => {
+    expect(q?.kind).toBe('choice');
+    const text = decode(figure);
+    expect(text).toContain(q.prompt);
+    expect(text).toContain(q.explanation);
+    const options = [...figure.matchAll(/<li( class="right")?[^>]*>([\s\S]*?)<\/li>/g)];
+    expect(options.map((m) => decode(m[2]!.replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '')).trim())).toEqual(q.options);
+    expect(options.findIndex((m) => m[1])).toBe(q.answer);
+    // The answer is marked by more than colour: an icon with a name.
+    expect(options[q.answer]![2]).toMatch(/<svg[^>]*role="img"[^>]*aria-label="The answer"/);
+  });
+
+  it('names its setting, links to the lesson that asks it, and runs no script', () => {
+    expect(id).toMatch(/^life\//);
+    expect(figure).toContain('At work');
+    const lesson = readdirSync(new URL('../src/content/lessons/strategy/', import.meta.url)).find((file) =>
+      (frontmatter(`lessons/strategy/${file}`) as { steps: { ask?: string }[] }).steps.some((s) => s.ask === id),
+    )!;
+    expect(figure).toContain(`href="/skills/${lesson.replace('.md', '')}/"`);
+    expect(figure).not.toContain('<script');
   });
 });
 
@@ -113,21 +182,37 @@ describe('strategy first', () => {
     expect(hero).toMatch(/students/);
   });
 
-  it('says in the lead who it is for and all three places to practise', () => {
+  it('says in the heading all three places to practise, and in the lead who it is for, without repeating the heading', () => {
+    const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]!.trim();
+    expect(h1).toBe('Learn strategy through chess, poker and game theory');
     const lead = html.match(/<p class="lead"[^>]*>([\s\S]*?)<\/p>/)![1];
-    expect(lead).toContain('chess, poker or a game-theory lab');
     expect(lead).toMatch(/students/);
     expect(lead).toMatch(/run teams/);
+    expect(lead).not.toMatch(/strategy|chess|poker/);
   });
 
-  it('keeps the two buttons the only strong call: one quiet line of links under them, then the promise', () => {
+  it('keeps the two buttons the only strong call: the promise and the facts behind it, then one quiet line of links', () => {
     const pitch = html.match(/<div class="pitch"[\s\S]*?<\/div>\s*<div class="one-idea/)![0];
     const after = pitch.slice(pitch.indexOf('data-testid="home-next-focus"'));
-    const afterButtons = after.slice(after.indexOf('</div>'));
+    const trust = after.match(/<p class="trust"[\s\S]*?<\/p>/)![0];
+    // The trust line's links are references, counted apart: after the buttons, at most two links to go somewhere.
+    const afterButtons = after.slice(after.indexOf('</div>')).replace(trust, '');
     expect(afterButtons.match(/<a /g)!.length).toBeLessThanOrEqual(2);
+    expect(after.indexOf(PROMISE)).toBeLessThan(after.indexOf('href="/start/"'));
     expect(afterButtons).toContain('href="/start/"');
     expect(afterButtons).toContain('href="/daily/"');
     expect(afterButtons).not.toMatch(/class="today"/);
+  });
+
+  it('backs the promise with checkable facts near the top: the code, where the puzzles come from, the research', () => {
+    const hero = html.match(/<section class="hero[\s\S]*?<\/section>/)![0];
+    const trust = hero.match(/<p class="trust"[\s\S]*?<\/p>/)![0];
+    expect(trust).toContain('href="https://github.com/urbanmorph/chaalwise"');
+    expect(trust).toMatch(
+      /href="https:\/\/github.com\/urbanmorph\/chaalwise\/blob\/main\/CREDITS.md"[^>]*>[^<]*Lichess/,
+    );
+    expect(trust).toContain('href="/transfer/"');
+    expect(trust).not.toMatch(/<img|<svg/);
   });
 
   it('groups the skills by the game that trains them, each group with its game named', () => {
@@ -146,8 +231,16 @@ describe('strategy first', () => {
   });
 
   it('has one way to start, named for the school, not a game', () => {
-    const starts = [...html.matchAll(/<a class="button primary"[^>]*>([^<]*)</g)].map((m) => m[1]!.trim());
-    expect(starts).toEqual(['Start the first lesson']);
+    const starts = [...html.matchAll(/<a class="button primary" href="([^"]+)"[^>]*>([^<]*)</g)].map((m) => [
+      m[1],
+      m[2]!.trim(),
+    ]);
+    // The same button at the top and once more at the end of the page, after how it works: one action, asked twice.
+    expect(starts.map(([, text]) => text)).toEqual(['Start the first lesson', 'Start the first lesson']);
+    expect(starts[1]![0]).toBe(starts[0]![0]);
+    const main = html.match(/<main[\s\S]*?<\/main>/)![0];
+    expect(main.lastIndexOf('class="button primary"')).toBeGreaterThan(main.indexOf('id="how-title"'));
+    expect(main.match(/data-testid="home-next-focus"/g)).toHaveLength(1);
   });
 
   it('speaks to people who run things and to students, and keeps games off the front page', () => {

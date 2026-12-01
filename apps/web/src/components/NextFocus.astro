@@ -6,34 +6,44 @@ import { lessonHref, lessonPath } from '../lib/lessons';
  * strategy lesson. Once this device has answers, the script points the same
  * button at the learner's next focus, so there is never a second start button
  * and the page does not jump. Plain script, so the home page stays light.
+ * `end` draws it again at the end of the page: the same button on its own, the
+ * one way in asked once more, never a second action.
  */
+interface Props {
+  end?: boolean;
+}
+const { end = false } = Astro.props;
 const first = (await lessonPath()).find((l) => l.data.game === 'strategy')!;
 ---
 
-<div class="actions" data-testid="home-next-focus">
+<div class:list={['actions', { end }]} data-next-focus data-testid={end ? 'home-next-focus-end' : 'home-next-focus'}>
   <a class="button primary" href={lessonHref(first)}>
     Start the first lesson
   </a>
-  <a class="button" href="#skills">
-    See the skills
-  </a>
+  {!end && (
+    <a class="button" href="#skills">
+      See the skills
+    </a>
+  )}
 </div>
 
 <script>
   import { openProgress } from '@chaalwise/core/progress';
   import { buildProfile } from '../lib/profile';
 
-  const start = document.querySelector<HTMLAnchorElement>('[data-testid="home-next-focus"] .primary');
+  const starts = document.querySelectorAll<HTMLAnchorElement>('[data-next-focus] .primary');
   openProgress()
     .then(async (progress) => {
       const attempts = await progress.attemptsBySkill();
       progress.close();
       // A new learner keeps the first strategy lesson drawn at build time.
-      if (!start || !Object.keys(attempts).length) return;
+      if (!Object.keys(attempts).length) return;
       const { focus } = buildProfile(attempts);
       if (!focus) return;
-      start.href = focus.skill.practise.href;
-      start.textContent = `Your next focus: ${focus.skill.name}`;
+      for (const start of starts) {
+        start.href = focus.skill.practise.href;
+        start.textContent = `Your next focus: ${focus.skill.name}`;
+      }
     })
     .catch(console.error);
 </script>
@@ -44,5 +54,15 @@ const first = (await lessonPath()).find((l) => l.data.game === 'strategy')!;
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 28px;
+  }
+  /* The first screen's one strong call: a bigger target than the felt card beside it, so it wins a squint. */
+  .actions:not(.end) .primary {
+    min-height: 52px;
+    padding: 13px 26px;
+    font-size: 1.1rem;
+  }
+  .end {
+    justify-content: center;
+    margin-top: 0;
   }
 </style>

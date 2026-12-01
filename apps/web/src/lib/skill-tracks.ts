@@ -22,22 +22,17 @@ const t = (id: SkillId, inLife: string, chess: Strength, poker: Strength): Track
 
 /** Every skill track for the home page's map: the ones chess trains now first, then the ones that come with poker and the labs. */
 export const TRACKS: Track[] = [
-  t(
-    'think-ahead',
-    'See how others will respond before you act: in a negotiation, against a competitor, at the family table.',
-    3,
-    2,
-  ),
-  t('calculate', 'Work a plan through step by step before you commit to it.', 3, 1),
-  t('plan-long', 'Know what you are trying to achieve, and make each step serve it.', 3, 1),
-  t('size-risk', 'Commit in proportion to how far the odds favour you, so one bad outcome cannot ruin you.', 1, 3),
-  t('composure', 'Decide as well after a setback as before it, and judge decisions, not results.', 1, 3),
-  t('weigh-odds', 'Put numbers on uncertainty instead of going on gut feeling.', 0, 3),
-  t('read-hidden', 'Reason from incomplete evidence, and update as more arrives.', 0, 3),
-  t('bluff', 'Understand how others see you, and how that shapes what they do.', 0, 3),
-  t('cooperate', 'Know when to trust, when to protect yourself, and how reputation builds.', 0, 1),
-  t('unpredictable', 'Stop being predictable where someone can take advantage of it.', 0, 2),
-  t('value', 'Price things fairly, and avoid overpaying when you win.', 0, 2),
+  t('think-ahead', 'See how others will respond before you act.', 3, 2),
+  t('calculate', 'Work a plan through step by step before committing.', 3, 1),
+  t('plan-long', 'Know your goal, and make each step serve it.', 3, 1),
+  t('size-risk', 'Commit as far as the odds favour you, never risking ruin.', 1, 3),
+  t('composure', 'Decide as well after a setback, and judge decisions, not results.', 1, 3),
+  t('weigh-odds', 'Put numbers on uncertainty, not gut feeling.', 0, 3),
+  t('read-hidden', 'Reason from partial evidence, and update as more arrives.', 0, 3),
+  t('bluff', 'Know how others see you, and what that makes them do.', 0, 3),
+  t('cooperate', 'Know when to trust, when to guard yourself, and how reputation builds.', 0, 1),
+  t('unpredictable', 'Stop being predictable where someone can exploit it.', 0, 2),
+  t('value', 'Price things fairly, and do not overpay to win.', 0, 2),
 ];
 
 /**
