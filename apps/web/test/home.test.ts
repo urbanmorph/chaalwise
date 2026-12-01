@@ -201,8 +201,16 @@ describe('strategy first', () => {
   });
 
   it('has one way to start, named for the school, not a game', () => {
-    const starts = [...html.matchAll(/<a class="button primary"[^>]*>([^<]*)</g)].map((m) => m[1]!.trim());
-    expect(starts).toEqual(['Start the first lesson']);
+    const starts = [...html.matchAll(/<a class="button primary" href="([^"]+)"[^>]*>([^<]*)</g)].map((m) => [
+      m[1],
+      m[2]!.trim(),
+    ]);
+    // The same button at the top and once more at the end of the page, after how it works: one action, asked twice.
+    expect(starts.map(([, text]) => text)).toEqual(['Start the first lesson', 'Start the first lesson']);
+    expect(starts[1]![0]).toBe(starts[0]![0]);
+    const main = html.match(/<main[\s\S]*?<\/main>/)![0];
+    expect(main.lastIndexOf('class="button primary"')).toBeGreaterThan(main.indexOf('id="how-title"'));
+    expect(main.match(/data-testid="home-next-focus"/g)).toHaveLength(1);
   });
 
   it('speaks to people who run things and to students, and keeps games off the front page', () => {

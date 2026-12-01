@@ -164,6 +164,11 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
       <a href="/transfer/">does this transfer?</a>
     </p>
   </section>
+
+  <section class="wrap closing" aria-labelledby="closing-title">
+    <h2 id="closing-title">Think a move ahead.</h2>
+    <NextFocus end />
+  </section>
 </Base>
 
 <style>
@@ -200,14 +205,20 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
     font-size: 0.95rem;
   }
 
-  /* The one bold thing on the page: an idea on the felt, in three settings. */
+  /*
+   * An idea in three settings. On felt in dark; in light, a pale wash of the felt, because a block of felt beside
+   * the button out-shouted it (squint test): the board and cards are the bold things in it, the button the bolder.
+   * Each light-dark() follows the felt value it overrides, which older browsers keep.
+   */
   .one-idea {
     display: grid;
     gap: 18px;
     padding: 24px;
     border-radius: var(--radius);
     background: var(--felt);
+    background: light-dark(color-mix(in srgb, var(--felt) 8%, var(--paper)), var(--felt));
     color: var(--on-felt);
+    color: light-dark(var(--ink), var(--on-felt));
   }
   .idea {
     margin: 0;
@@ -220,16 +231,18 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
   .one-idea figcaption {
     margin: 0;
     color: var(--on-felt-2);
+    color: light-dark(var(--ink-2), var(--on-felt-2));
     font-size: 0.95rem;
   }
   .one-idea strong {
     display: block;
     color: var(--accent);
+    color: light-dark(var(--accent-text), var(--accent));
     font-size: 0.85rem;
     letter-spacing: 0.02em;
   }
   .one-idea .idea {
-    color: var(--on-felt);
+    color: inherit;
   }
   /* The top half of the board at the card's full width: squares big enough to read on a phone. */
   .idea-board {
@@ -242,6 +255,7 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
     gap: 8px;
     padding-top: 16px;
     border-top: 1px solid rgb(255 255 255 / 0.16);
+    border-top-color: light-dark(var(--rule), rgb(255 255 255 / 0.16));
   }
   .hands {
     display: flex;
@@ -257,15 +271,18 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
   .whose {
     grid-column: 1 / -1;
     color: var(--on-felt-2);
+    color: light-dark(var(--ink-2), var(--on-felt-2));
     font-size: 0.85rem;
   }
   .hands :global(.playing-card) {
     width: 2.4rem;
     height: 3.3rem;
     border-color: transparent;
+    border-color: light-dark(var(--rule-strong), transparent);
   }
   .hands :global(.playing-card.back) {
     border-color: rgb(255 255 255 / 0.3);
+    border-color: light-dark(var(--felt-2), rgb(255 255 255 / 0.3));
   }
   .hands :global(.rank),
   .hands :global(.suit) {
@@ -275,7 +292,8 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
     padding: 10px 14px;
     border-radius: 8px;
     background: rgb(255 255 255 / 0.08);
-    color: var(--on-felt);
+    background: light-dark(var(--paper), rgb(255 255 255 / 0.08));
+    color: inherit;
     font-style: italic;
   }
 
@@ -453,6 +471,20 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
   .why {
     color: var(--ink-2);
     font-size: 0.95rem;
+  }
+
+  /* One closing call: the same button as the top of the page. */
+  .closing {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid var(--rule);
+    text-align: center;
+  }
+  .closing h2 {
+    margin: 0;
   }
 </style>
 

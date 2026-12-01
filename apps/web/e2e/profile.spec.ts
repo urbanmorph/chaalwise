@@ -36,6 +36,10 @@ test('finishing a lesson builds the profile from your own answers, and sets the 
     'href',
     '/skills/think-ahead/',
   );
+  // The closing button at the end of the page is the same action.
+  await expect(
+    page.getByTestId('home-next-focus-end').getByRole('link', { name: 'Your next focus: Think ahead' }),
+  ).toHaveAttribute('href', '/skills/think-ahead/');
 });
 
 test('poker answers show beside the track they train, as in the games', async ({ page }) => {
