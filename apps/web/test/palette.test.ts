@@ -52,6 +52,10 @@ const REQUIRED: [string, string, number][] = [
   ['--on-felt-2', '--felt', 4.5],
   ['--accent', '--felt', 3],
   ['--pass', '--card', 4.5],
+  // A right answer's text on its green wash.
+  ['--pass', '--pass-wash', 4.5],
+  // A filled progress segment against the empty track.
+  ['--primary', '--track', 3],
   ['--warn', '--card', 4.5],
   ['--fail', '--card', 4.5],
   ['--focus', '--paper', 3],

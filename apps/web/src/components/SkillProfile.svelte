@@ -349,7 +349,7 @@
     padding: 6px 10px;
     background: var(--paper);
     border: 1px solid var(--rule-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     font-size: 0.85rem;
     white-space: nowrap;
     pointer-events: none;
@@ -428,16 +428,16 @@
   }
   .meter {
     display: inline-flex;
-    gap: 3px;
+    gap: 4px;
   }
   .meter span {
     width: 18px;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--rule);
+    height: 10px;
+    border-radius: 5px;
+    background: var(--track);
   }
   .meter span.on {
-    background: var(--pass);
+    background: var(--primary);
   }
   .means,
   .next,

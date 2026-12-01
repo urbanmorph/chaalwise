@@ -441,24 +441,16 @@
     gap: 10px;
     margin-bottom: 16px;
   }
+  /* Answer rows: the right and wrong marks are global (.button.correct, .button.wrong), shared with poker. */
   .option {
     justify-content: flex-start;
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     font-weight: 500;
     text-align: left;
   }
   .option:disabled {
     opacity: 1;
     cursor: default;
-  }
-  .option.correct {
-    border: 2px solid var(--pass);
-    color: var(--pass);
-    font-weight: 600;
-  }
-  .option.wrong {
-    border: 2px solid var(--fail);
-    color: var(--fail);
   }
   .feedback {
     font-weight: 600;
