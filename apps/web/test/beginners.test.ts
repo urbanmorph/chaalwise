@@ -9,12 +9,13 @@ const steps = (lesson: string): { kind?: string; id?: string; ask?: string; text
   parse(readFileSync(new URL(`../src/content/lessons/${lesson}.md`, import.meta.url), 'utf8').split('---')[1]!).steps;
 
 describe('a beginner who only wants chess or poker', () => {
-  it('is pointed to each game’s first lesson from the home page and where to start', () => {
-    for (const page of ['index.html', 'start/index.html']) {
-      const line = dist(page).match(/<p class="new-to-game"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
-      expect(line).toContain('href="/chess/"');
-      expect(line).toContain('href="/poker/"');
-    }
+  it('is pointed from the home page to where to start, and from there to each game’s first lesson', () => {
+    const home = dist('index.html').match(/<p class="more"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
+    expect(home).toMatch(/New to chess or poker\?/);
+    expect(home).toContain('href="/start/"');
+    const line = dist('start/index.html').match(/<p class="new-to-game"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
+    expect(line).toContain('href="/chess/"');
+    expect(line).toContain('href="/poker/"');
   });
 
   it('meets every piece, by its picture on the board, before the first lesson names it', () => {

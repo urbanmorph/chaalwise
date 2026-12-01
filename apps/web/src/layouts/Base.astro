@@ -30,11 +30,12 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const canonical = new URL(CANONICAL_ELSEWHERE[Astro.url.pathname] ?? Astro.url.pathname, Astro.site).href;
 const card = new URL('/og.png', Astro.site).href;
 const jsonLd = schema && JSON.stringify(schema['@graph'] ? schema : { ...schema, url: pageUrl });
-// Strategy first, then each game from its first lesson, for a beginner who only wants to learn chess or poker. A page marks the section it is in.
+// Strategy first, then the three places to practise (chess, poker, the labs), for a beginner who only wants one of them. A page marks the section it is in.
 const NAV = [
   ['/skills/', 'strategy'],
   ['/chess/', 'chess'],
   ['/poker/', 'poker'],
+  ['/labs/', 'labs'],
   ['/daily/', 'daily'],
   ['/review/', 'review'],
   ['/progress/', 'progress'],
