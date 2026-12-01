@@ -20,17 +20,14 @@ const GAMES = [
   <section class="hero wrap">
     <div class="pitch">
       <h1>Think a move ahead.</h1>
-      <p class="lead">Short strategy lessons, each shown in chess or poker, then used at work and in study.</p>
+      <p class="lead">
+        Short strategy lessons for students and people who run teams. Each idea is shown in chess, poker or a game-theory lab, then used at work and in study.
+      </p>
       <NextFocus />
-      <p class="today">
-        <a href="/daily/">Today’s puzzles</a>: one chess, one poker, new every day.
+      <p class="more">
+        New to chess or poker? <a href="/start/">Start here</a>, or try <a href="/daily/">today’s puzzles</a>.
       </p>
-      <p class="new-to-game">
-        New to the game? Start <a href="/chess/">chess</a> or <a href="/poker/">poker</a> from the beginning.
-      </p>
-      <p class="who">
-        For people who run teams, people who want to, and students: <a href="/start/">start here</a>. {PROMISE}
-      </p>
+      <p class="who">{PROMISE}</p>
     </div>
 
     <div class="one-idea" aria-labelledby="one-idea-title">
@@ -141,9 +138,8 @@ const GAMES = [
     color: var(--ink-2);
     margin: 0;
   }
-  .today {
+  .more {
     margin-top: 18px;
-    font-weight: 600;
   }
   .who {
     margin-top: 20px;

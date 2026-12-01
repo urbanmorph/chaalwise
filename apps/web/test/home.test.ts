@@ -95,9 +95,9 @@ describe('strategy first', () => {
         .matchAll(/>([a-z]+)<\/a>/g),
     ].map((m) => m[1]);
 
-  it('leads every page with strategy, then the games for a beginner who wants only chess or poker', () => {
+  it('leads every page with strategy, then the three places to practise: chess, poker and the labs', () => {
     for (const page of ['index.html', 'chess/index.html', 'reference/index.html'])
-      expect(nav(page)).toEqual(['strategy', 'chess', 'poker', 'daily', 'review', 'progress']);
+      expect(nav(page)).toEqual(['strategy', 'chess', 'poker', 'labs', 'daily', 'review', 'progress']);
   });
 
   it('starts a newcomer on a strategy lesson, not a chess one', () => {
@@ -111,6 +111,23 @@ describe('strategy first', () => {
     for (const setting of ['In chess', 'In poker', 'At work']) expect(hero).toContain(setting);
     expect(hero).toMatch(/run teams/);
     expect(hero).toMatch(/students/);
+  });
+
+  it('says in the lead who it is for and all three places to practise', () => {
+    const lead = html.match(/<p class="lead"[^>]*>([\s\S]*?)<\/p>/)![1];
+    expect(lead).toContain('chess, poker or a game-theory lab');
+    expect(lead).toMatch(/students/);
+    expect(lead).toMatch(/run teams/);
+  });
+
+  it('keeps the two buttons the only strong call: one quiet line of links under them, then the promise', () => {
+    const pitch = html.match(/<div class="pitch"[\s\S]*?<\/div>\s*<div class="one-idea/)![0];
+    const after = pitch.slice(pitch.indexOf('data-testid="home-next-focus"'));
+    const afterButtons = after.slice(after.indexOf('</div>'));
+    expect(afterButtons.match(/<a /g)!.length).toBeLessThanOrEqual(2);
+    expect(afterButtons).toContain('href="/start/"');
+    expect(afterButtons).toContain('href="/daily/"');
+    expect(afterButtons).not.toMatch(/class="today"/);
   });
 
   it('groups the skills by the game that trains them, each group with its game named', () => {

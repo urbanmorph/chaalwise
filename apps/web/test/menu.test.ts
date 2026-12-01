@@ -7,7 +7,7 @@ const menu = (html: string) => html.match(/<header[\s\S]*?<nav[^>]*>([\s\S]*?)<\
 const footer = (html: string) => html.match(/<footer[\s\S]*?<\/footer>/)![0];
 
 describe('the menu', () => {
-  it('leads to the games themselves, for a beginner who only wants chess or poker', () => {
+  it('leads to the three places to practise, for a beginner who only wants one of them', () => {
     const labels = [...menu(dist('index.html')).matchAll(/<a href="([^"]+)"[^>]*>\s*([^<]+?)\s*<\/a>/g)].map(
       (m) => `${m[1]} ${m[2]}`,
     );
@@ -15,6 +15,7 @@ describe('the menu', () => {
       '/skills/ strategy',
       '/chess/ chess',
       '/poker/ poker',
+      '/labs/ labs',
       '/daily/ daily',
       '/review/ review',
       '/progress/ progress',
