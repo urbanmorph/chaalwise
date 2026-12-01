@@ -94,3 +94,15 @@ describe('bright felt', () => {
     expect(caption).not.toMatch(/\blabel\b/);
   });
 });
+
+describe('small labels', () => {
+  it('are in the site’s own type and normal case, not uppercase monospace', () => {
+    const at = CSS.search(/(^|[}\s])\.label\{/);
+    expect(at).toBeGreaterThan(-1);
+    const open = CSS.indexOf('{', at);
+    const body = CSS.slice(open + 1, CSS.indexOf('}', open));
+    expect(body).toMatch(/color:/);
+    expect(body).not.toMatch(/text-transform:\s*uppercase/);
+    expect(body).not.toMatch(/var\(--mono\)/);
+  });
+});
