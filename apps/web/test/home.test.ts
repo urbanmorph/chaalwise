@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HERO, pieceImages } from '../src/lib/diagram';
 import { PROFILE_SKILLS } from '../src/lib/profile-skills';
+import { PROMISE } from '../src/lib/promise';
 import { bestIn, TRACKS } from '../src/lib/skill-tracks';
 import { fromFen, legal, play } from '@chaalwise/teach/position';
 import { corpus, frontmatter } from './content';
@@ -69,6 +70,19 @@ describe('the built home page', () => {
     expect(figure.match(/<use /g)).toHaveLength(HERO.pieces);
     // Each piece image once, however many times it is used: in view, Black's king, rook and pawns, and White's knight.
     expect(figure.match(/<image /g)).toHaveLength(4);
+  });
+
+  it('plays the knight’s move once in CSS, and shows the move made at once for readers who ask for less motion', () => {
+    const figure = html.match(/<figure class="idea-board[\s\S]*?<\/figure>/)![0];
+    // The knight is the one piece that moves.
+    expect(figure.match(/<use [^>]*class="mover"/g)).toHaveLength(1);
+    const css = [
+      ...[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!),
+      ...[...html.matchAll(/<link rel="stylesheet" href="\/([^"]+\.css)"/g)].map((m) => dist(m[1]!)),
+    ].join('\n');
+    expect(css).toMatch(/@keyframes [\w-]+/);
+    const reduced = css.match(/@media \(prefers-reduced-motion: ?reduce\)\s*\{([^{}]*\{[^{}]*\})+\s*\}/g) ?? [];
+    expect(reduced.some((rule) => /\.mover/.test(rule) && /animation:\s*none/.test(rule))).toBe(true);
   });
 
   it('says in words whose poker cards are whose: yours face up, theirs face down', () => {
@@ -168,21 +182,37 @@ describe('strategy first', () => {
     expect(hero).toMatch(/students/);
   });
 
-  it('says in the lead who it is for and all three places to practise', () => {
+  it('says in the heading all three places to practise, and in the lead who it is for, without repeating the heading', () => {
+    const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]!.trim();
+    expect(h1).toBe('Learn strategy through chess, poker and game theory');
     const lead = html.match(/<p class="lead"[^>]*>([\s\S]*?)<\/p>/)![1];
-    expect(lead).toContain('chess, poker or a game-theory lab');
     expect(lead).toMatch(/students/);
     expect(lead).toMatch(/run teams/);
+    expect(lead).not.toMatch(/strategy|chess|poker/);
   });
 
-  it('keeps the two buttons the only strong call: one quiet line of links under them, then the promise', () => {
+  it('keeps the two buttons the only strong call: the promise and the facts behind it, then one quiet line of links', () => {
     const pitch = html.match(/<div class="pitch"[\s\S]*?<\/div>\s*<div class="one-idea/)![0];
     const after = pitch.slice(pitch.indexOf('data-testid="home-next-focus"'));
-    const afterButtons = after.slice(after.indexOf('</div>'));
+    const trust = after.match(/<p class="trust"[\s\S]*?<\/p>/)![0];
+    // The trust line's links are references, counted apart: after the buttons, at most two links to go somewhere.
+    const afterButtons = after.slice(after.indexOf('</div>')).replace(trust, '');
     expect(afterButtons.match(/<a /g)!.length).toBeLessThanOrEqual(2);
+    expect(after.indexOf(PROMISE)).toBeLessThan(after.indexOf('href="/start/"'));
     expect(afterButtons).toContain('href="/start/"');
     expect(afterButtons).toContain('href="/daily/"');
     expect(afterButtons).not.toMatch(/class="today"/);
+  });
+
+  it('backs the promise with checkable facts near the top: the code, where the puzzles come from, the research', () => {
+    const hero = html.match(/<section class="hero[\s\S]*?<\/section>/)![0];
+    const trust = hero.match(/<p class="trust"[\s\S]*?<\/p>/)![0];
+    expect(trust).toContain('href="https://github.com/urbanmorph/chaalwise"');
+    expect(trust).toMatch(
+      /href="https:\/\/github.com\/urbanmorph\/chaalwise\/blob\/main\/CREDITS.md"[^>]*>[^<]*Lichess/,
+    );
+    expect(trust).toContain('href="/transfer/"');
+    expect(trust).not.toMatch(/<img|<svg/);
   });
 
   it('groups the skills by the game that trains them, each group with its game named', () => {

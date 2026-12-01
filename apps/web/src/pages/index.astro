@@ -28,15 +28,19 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
 <Base title="Learn strategy through chess, poker or a game-theory lab" schema={SITE_SCHEMA}>
   <section class="hero wrap">
     <div class="pitch">
-      <h1>Think a move ahead.</h1>
-      <p class="lead">
-        Short strategy lessons for students and people who run teams. Each idea is shown in chess, poker or a game-theory lab, then used at work and in study.
-      </p>
+      <h1>Learn strategy through chess, poker and game theory</h1>
+      <p class="lead">Short lessons for students and people who run teams: see each idea in a game, then use it at work.</p>
       <NextFocus />
+      <p class="who">{PROMISE}</p>
+      <!-- Facts anyone can check, each a link: the code, where the puzzles come from, the research behind the lessons. -->
+      <p class="trust">
+        <a href="https://github.com/urbanmorph/chaalwise">Open source</a>, with puzzles from{' '}
+        <a href="https://github.com/urbanmorph/chaalwise/blob/main/CREDITS.md">Lichess’s open database</a> and lessons built on{' '}
+        <a href="/transfer/">research</a>.
+      </p>
       <p class="more">
         New to chess or poker? <a href="/start/">Start here</a>, or try <a href="/daily/">today’s puzzles</a>.
       </p>
-      <p class="who">{PROMISE}</p>
     </div>
 
     <div class="one-idea" aria-labelledby="one-idea-title">
@@ -49,10 +53,11 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
           move={HERO.move}
           highlight={HERO.attacked}
           rows={HERO.rows}
+          play
           label="The top half of a chessboard: White's knight jumps from d5 to c7, attacking Black's king on e8 and rook on a8 at once."
         />
         <figcaption>
-          <strong>In chess</strong> The knight attacks king and rook at once. Black loses the rook.
+          <strong>In chess</strong> The knight attacks king and rook. Black loses the rook.
         </figcaption>
       </figure>
       <div class="setting">
@@ -73,7 +78,7 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
           </div>
         </div>
         <p>
-          <strong>In poker</strong> You bet. Who will call (match your bet), and with what?
+          <strong>In poker</strong> You bet. Who will call (match your bet), with what?
         </p>
       </div>
       <div class="setting">
@@ -114,7 +119,7 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
       <ol>
         <li>
           <span>
-            <strong>Learn the idea</strong> in a five-minute lesson.
+            <strong>Learn the idea</strong> in five minutes.
           </span>
         </li>
         <li>
@@ -160,8 +165,8 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
       </figure>
     </div>
     <p class="why">
-      Playing games on its own does little for general thinking. Ideas named and practised on your own decisions are more likely to carry over:{' '}
-      <a href="/transfer/">does this transfer?</a>
+      Playing games on its own does little for general thinking. Ideas named and practised on your own decisions are{' '}
+      <a href="/transfer/">more likely to carry over</a>.
     </p>
   </section>
 
@@ -185,8 +190,8 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
     }
   }
   h1 {
-    font-size: clamp(2.8rem, 7vw, 4.4rem);
-    line-height: 0.98;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1.04;
     letter-spacing: -0.04em;
     margin-bottom: 20px;
   }
@@ -199,10 +204,16 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
   .more {
     margin-top: 18px;
   }
-  .who {
-    margin-top: 20px;
+  .who,
+  .trust {
     color: var(--ink-2);
     font-size: 0.95rem;
+  }
+  .who {
+    margin: 16px 0 2px;
+  }
+  .trust a {
+    color: inherit;
   }
 
   /*

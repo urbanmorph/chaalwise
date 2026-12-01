@@ -23,9 +23,9 @@ const t = (id: SkillId, inLife: string, chess: Strength, poker: Strength): Track
 /** Every skill track for the home page's map: the ones chess trains now first, then the ones that come with poker and the labs. */
 export const TRACKS: Track[] = [
   t('think-ahead', 'See how others will respond before you act.', 3, 2),
-  t('calculate', 'Work a plan through, step by step, before you commit.', 3, 1),
+  t('calculate', 'Work a plan through step by step before committing.', 3, 1),
   t('plan-long', 'Know your goal, and make each step serve it.', 3, 1),
-  t('size-risk', 'Commit as far as the odds favour you, and never risk ruin.', 1, 3),
+  t('size-risk', 'Commit as far as the odds favour you, never risking ruin.', 1, 3),
   t('composure', 'Decide as well after a setback, and judge decisions, not results.', 1, 3),
   t('weigh-odds', 'Put numbers on uncertainty, not gut feeling.', 0, 3),
   t('read-hidden', 'Reason from partial evidence, and update as more arrives.', 0, 3),

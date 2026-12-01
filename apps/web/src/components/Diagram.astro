@@ -17,8 +17,10 @@ interface Props {
   orientation?: 'white' | 'black' | undefined;
   /** How many ranks to show, from the top of the board as drawn. */
   rows?: number | undefined;
+  /** Play the move once as the page loads: the piece slides along the arrow as it draws. CSS only. */
+  play?: boolean | undefined;
 }
-const { fen, label, move, highlight = [], orientation = 'white', rows = 8 } = Astro.props;
+const { fen, label, move, highlight = [], orientation = 'white', rows = 8, play = false } = Astro.props;
 
 // Ids must be unique on the page and the same on every build, so they come from the position.
 const uid = `d${[...`${fen}${move}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36)}`;
@@ -29,14 +31,20 @@ const pieces = diagramPieces(fen)
   .filter((p) => p.y < rows);
 const used = [...new Set(pieces.map((p) => p.key))];
 const squares = Array.from({ length: 8 * rows }, (_, i) => ({ x: i % 8, y: Math.floor(i / 8) }));
-const arrow =
-  move &&
-  arrowPoints(move.slice(0, 2), move.slice(2, 4), orientation)
-    .map(([x, y]) => `${x},${y}`)
-    .join(' ');
+const points = move ? arrowPoints(move.slice(0, 2), move.slice(2, 4), orientation) : [];
+const arrow = points.map(([x, y]) => `${x},${y}`).join(' ');
+
+// Played, the moving piece ends on its new square; the animation starts it on the old one and slides it along the
+// arrow (round the corner of a knight's L). Offsets are in squares, which an SVG transform reads as px.
+const [start, ...rest] = points;
+const end = rest.at(-1);
+const corner = rest.length > 1 ? rest[0]! : end;
+const isMover = (p: { x: number; y: number }) => play && !!start && p.x === Math.floor(start[0]) && p.y === Math.floor(start[1]);
+const offsets =
+  start && end && corner ? `--cx:${corner[0] - start[0]}px;--cy:${corner[1] - start[1]}px;--dx:${end[0] - start[0]}px;--dy:${end[1] - start[1]}px` : undefined;
 ---
 
-<svg class="diagram" viewBox={`0 0 8 ${rows}`} role="img" aria-label={label}>
+<svg class:list={['diagram', { play }]} viewBox={`0 0 8 ${rows}`} role="img" aria-label={label}>
   <defs>
     {used.map((key) => (
       <image id={`${uid}-${key}`} href={images[key]} width="1" height="1" />
@@ -48,10 +56,16 @@ const arrow =
   {squares.map(({ x, y }) => (
     <rect x={x} y={y} width="1" height="1" class={(x + y) % 2 ? 'dark' : 'light'} />
   ))}
-  {pieces.map(({ x, y, key }) => (
-    <use href={`#${uid}-${key}`} x={x} y={y} />
+  {pieces
+    .filter((p) => !isMover(p))
+    .map(({ x, y, key }) => (
+      <use href={`#${uid}-${key}`} x={x} y={y} />
+    ))}
+  {arrow && <polyline points={arrow} class="arrow" marker-end={`url(#${uid}-head)`} pathLength={play ? 1 : undefined} />}
+  {/* Played, the piece is drawn over the arrow, which it leaves behind as its trail. */}
+  {pieces.filter(isMover).map(({ x, y, key }) => (
+    <use href={`#${uid}-${key}`} x={x} y={y} class="mover" style={offsets} />
   ))}
-  {arrow && <polyline points={arrow} class="arrow" marker-end={`url(#${uid}-head)`} />}
   {highlight.map((square) => {
     const [x, y] = squareCenter(square, orientation);
     return <circle cx={x} cy={y} r="0.46" class="ring" />;
@@ -85,5 +99,51 @@ const arrow =
     fill: none;
     stroke: var(--accent);
     stroke-width: 0.08;
+  }
+
+  /* The move, played once: a transform and a stroke, so nothing around the board moves. */
+  .mover {
+    transform: translate(var(--dx), var(--dy));
+    animation: diagram-slide 1.2s linear 0.5s both;
+  }
+  .play .arrow {
+    stroke-dasharray: 1;
+    animation: diagram-draw 1.2s linear 0.5s both;
+  }
+  .play .head {
+    animation: diagram-appear 0.2s linear 1.6s both;
+  }
+  @keyframes diagram-slide {
+    from {
+      transform: translate(0, 0);
+    }
+    /* A knight's long side is two of its three squares. */
+    67% {
+      transform: translate(var(--cx), var(--cy));
+    }
+    to {
+      transform: translate(var(--dx), var(--dy));
+    }
+  }
+  @keyframes diagram-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes diagram-appear {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Less motion asked for: the move made, with its arrow, from the start. */
+  @media (prefers-reduced-motion: reduce) {
+    .mover,
+    .play .arrow,
+    .play .head {
+      animation: none;
+    }
   }
 </style>
