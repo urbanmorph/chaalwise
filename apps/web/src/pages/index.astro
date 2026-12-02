@@ -299,6 +299,34 @@ if (!sampleLesson) throw new Error(`no lesson asks ${SAMPLE}`);
   .hands :global(.suit) {
     font-size: 1.05rem;
   }
+  /* The hand, dealt once after the knight's move: each card slides in from the dealer, one after another.
+     A transform and opacity only, so nothing around the cards moves. */
+  .hand {
+    --hand: 0;
+  }
+  .hand + .hand {
+    --hand: 2;
+  }
+  .hands :global(.playing-card) {
+    --card: 0;
+    animation: hero-deal 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    animation-delay: calc(1.9s + (var(--hand) + var(--card)) * 0.15s);
+  }
+  .hands :global(.playing-card:last-child) {
+    --card: 1;
+  }
+  @keyframes hero-deal {
+    from {
+      opacity: 0;
+      transform: translate(-28px, -20px) rotate(-14deg);
+    }
+  }
+  /* Less motion asked for: the cards are dealt from the start. */
+  @media (prefers-reduced-motion: reduce) {
+    .hands :global(.playing-card) {
+      animation: none;
+    }
+  }
   .one-idea .note {
     padding: 10px 14px;
     border-radius: var(--radius-sm);
