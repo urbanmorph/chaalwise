@@ -1,6 +1,6 @@
 # Terms
 
-These terms cover [Chaalwise](https://chaalwise.com), a free learning app made by [UrbanMorph](https://www.urbanmorph.com/). By using it, you agree to them. Last changed on 15 November 2026; every change is in this file's history.
+These terms cover [Chaalwise](https://chaalwise.com), a free learning app made by [UrbanMorph](https://www.urbanmorph.com/). By using it, you agree to them. Last changed on 2 December 2026; every change is in this file's history.
 
 ## What Chaalwise is
 
@@ -36,7 +36,17 @@ Chaalwise is for learning. Its lessons, examples and questions are not financial
 
 ## No warranty
 
-Chaalwise is offered as it is, free of charge. We check it with care, including every chess position at build time, but it may still contain mistakes. If you find one, please raise an issue.
+Chaalwise is offered as it is and as available, free of charge, without any promise or warranty, stated or implied: not that it is accurate, complete or fit for any purpose, and not that it will always be available or work without errors. We check it with care, including every chess position at build time, but it may still contain mistakes. If you find one, please raise an issue.
+
+## Limits of liability
+
+As far as the law allows, UrbanMorph and the people who make Chaalwise are not liable for any loss or harm that comes from using Chaalwise, or from not being able to use it. This includes:
+
+- decisions you make, or results you get, at work, in study, in games or anywhere else, using what you learned here;
+- progress lost from your device, for example when browser storage is cleared;
+- anything on other sites that Chaalwise links to, such as places to play chess or the sources it cites. Those sites have their own terms, and we do not control them.
+
+Nothing in these terms limits a liability that the law does not allow to be limited.
 
 ## Open source
 
