@@ -48,6 +48,10 @@ As far as the law allows, UrbanMorph and the people who make Chaalwise are not l
 
 Nothing in these terms limits a liability that the law does not allow to be limited.
 
+## The law that applies
+
+These terms are governed by the laws of India. Any dispute about them or about Chaalwise is for the courts in Bengaluru, Karnataka.
+
 ## Open source
 
 Chaalwise's code is free software under the [GNU Affero General Public License, version 3](./LICENSE). It uses free software from the Lichess community (chessground and chessops), credited in [CREDITS.md](./CREDITS.md). Chaalwise is not made by, or affiliated with, Lichess.
