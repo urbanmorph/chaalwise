@@ -85,6 +85,26 @@ describe('the built home page', () => {
     expect(reduced.some((rule) => /\.mover/.test(rule) && /animation:\s*none/.test(rule))).toBe(true);
   });
 
+  it('deals the poker cards once, after the knight’s move, and shows them dealt at once for readers who ask for less motion', () => {
+    const css = [
+      ...[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]!),
+      ...[...html.matchAll(/<link rel="stylesheet" href="\/([^"]+\.css)"/g)].map((m) => dist(m[1]!)),
+    ].join('\n');
+    const deal = css.match(/\.hands[^{}]*\.playing-card[^{}]*\{[^}]*animation:([^;}]*)[^}]*\}/);
+    expect(deal, 'a dealing animation on the hero cards').not.toBeNull();
+    // A minifier may reorder the shorthand: the name is the word with keyframes of its own.
+    const name = deal![1]!
+      .split(/\s+/)
+      .find((word) => css.includes(`@keyframes ${word}{`) || css.includes(`@keyframes ${word} {`));
+    expect(name, 'keyframes for the dealing animation').toBeDefined();
+    // Once only, and moving nothing but the cards themselves.
+    const frames = css.match(new RegExp(`@keyframes ${name}\\s*\\{([\\s\\S]*?\\})\\s*\\}`))![1]!;
+    expect(frames).not.toMatch(/(?:width|height|margin|top|left)\s*:/);
+    expect(deal![0]).not.toMatch(/infinite/);
+    const reduced = css.match(/@media \(prefers-reduced-motion: ?reduce\)\s*\{([^{}]*\{[^{}]*\})+\s*\}/g) ?? [];
+    expect(reduced.some((rule) => /\.playing-card/.test(rule) && /animation:\s*none/.test(rule))).toBe(true);
+  });
+
   it('says in words whose poker cards are whose: yours face up, theirs face down', () => {
     const hand = (label: string) => {
       const group = html.match(
